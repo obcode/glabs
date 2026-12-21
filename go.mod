@@ -6,11 +6,11 @@ require (
 	github.com/99designs/gqlgen v0.17.98
 	github.com/ProtonMail/go-crypto v1.5.2
 	github.com/coder/websocket v1.8.16
-	github.com/getsentry/sentry-go v0.50.0
-	github.com/getsentry/sentry-go/zerolog v0.50.0
+	github.com/getsentry/sentry-go v0.50.1
+	github.com/getsentry/sentry-go/zerolog v0.50.1
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-git/go-billy/v5 v5.9.2
-	github.com/go-git/go-git/v5 v5.19.4
+	github.com/go-git/go-git/v5 v5.19.5
 	github.com/go-viper/mapstructure/v2 v2.5.0
 	github.com/google/go-cmp v0.7.0
 	github.com/gookit/color v1.6.3
@@ -26,7 +26,7 @@ require (
 	github.com/spf13/viper v1.21.0
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/theckman/yacspin v0.13.12
-	github.com/vektah/gqlparser/v2 v2.5.64
+	github.com/vektah/gqlparser/v2 v2.5.66
 	github.com/wneessen/go-mail v0.8.2
 	gitlab.com/gitlab-org/api/client-go/v2 v2.64.0
 	golang.org/x/term v0.49.0
@@ -121,9 +121,9 @@ require (
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/mod v0.43.0 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect

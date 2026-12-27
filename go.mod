@@ -5,13 +5,13 @@ go 1.27.4
 require (
 	github.com/99designs/gqlgen v0.17.98
 	github.com/ProtonMail/go-crypto v1.5.2
-	github.com/coder/websocket v1.8.16
+	github.com/coder/websocket v1.8.17
 	github.com/getsentry/sentry-go v0.50.1
 	github.com/getsentry/sentry-go/zerolog v0.50.1
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-git/go-billy/v5 v5.9.2
 	github.com/go-git/go-git/v5 v5.19.5
-	github.com/go-viper/mapstructure/v2 v2.5.0
+	github.com/go-viper/mapstructure/v2 v2.6.0
 	github.com/google/go-cmp v0.7.0
 	github.com/gookit/color v1.6.3
 	github.com/jackc/pgx/v5 v5.13.0
@@ -26,7 +26,7 @@ require (
 	github.com/spf13/viper v1.21.0
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/theckman/yacspin v0.13.12
-	github.com/vektah/gqlparser/v2 v2.5.66
+	github.com/vektah/gqlparser/v2 v2.5.67
 	github.com/wneessen/go-mail v0.8.2
 	gitlab.com/gitlab-org/api/client-go/v2 v2.64.0
 	golang.org/x/term v0.49.0

@@ -18,20 +18,7 @@ func (c *Client) Push(assignmentCfg *config.AssignmentConfig, branchname string)
 		return err
 	}
 
-	names := make([]string, 0)
-
-	switch assignmentCfg.Per {
-	case config.PerStudent:
-		for _, student := range assignmentCfg.Students {
-			names = append(names, assignmentCfg.RepoNameForStudent(student))
-		}
-	case config.PerGroup:
-		for _, grp := range assignmentCfg.Groups {
-			names = append(names, assignmentCfg.RepoNameForGroup(grp))
-		}
-	}
-
-	for _, name := range names {
+	for _, name := range targetRepoNames(assignmentCfg) {
 		projectname := assignmentCfg.Path + "/" + name
 
 		project, err := c.getProjectByName(projectname)

@@ -148,12 +148,61 @@ func (c *Client) getStartercodeProject(assignmentCfg *config.AssignmentConfig) (
 	return project, nil
 }
 
+// startercodeIssueMarker tags every issue glabs copies from the startercode project. It is
+// an HTML comment, so it does not render, and it survives a team renaming the issue — which
+// is what lets `glabs issue` recognise an earlier copy instead of creating a duplicate.
+const startercodeIssueMarkerFormat = "<!-- glabs: startercode issue %d -->"
+
+var startercodeIssueMarkerRe = regexp.MustCompile(`<!-- glabs: startercode issue (\d+) -->`)
+
+// withStartercodeMarker returns description with the marker for source issue number
+// appended. A marker already in the source description (a startercode project that was itself
+// filled by glabs) is dropped first, so a copy never claims to be two issues at once.
+func withStartercodeMarker(description string, number int) string {
+	marker := fmt.Sprintf(startercodeIssueMarkerFormat, number)
+	description = strings.TrimRight(startercodeIssueMarkerRe.ReplaceAllString(description, ""), " \t\n")
+	if description == "" {
+		return marker
+	}
+	return description + "\n\n" + marker
+}
+
+// startercodeIssueNumbers returns the source issue numbers marked in description.
+func startercodeIssueNumbers(description string) []int {
+	matches := startercodeIssueMarkerRe.FindAllStringSubmatch(description, -1)
+	numbers := make([]int, 0, len(matches))
+	for _, m := range matches {
+		var n int
+		if _, err := fmt.Sscanf(m[1], "%d", &n); err == nil {
+			numbers = append(numbers, n)
+		}
+	}
+	return numbers
+}
+
+// replicateOptions tunes a single replication.
+type replicateOptions struct {
+	// AsTask creates a task work item (a child task) instead of an issue.
+	AsTask bool
+	// DueDate is set on the created issue. Tasks do not get one.
+	DueDate *gitlab.ISOTime
+}
+
 // replicateIssue loads a single issue from source project and creates it in target project
 func (c *Client) replicateIssue(sourceProject *gitlab.Project, targetProject *gitlab.Project, issueNumber int, asTask bool) (int, error) {
 	issue, err := c.loadIssueForReplication(sourceProject, issueNumber, false)
 	if err != nil {
 		return 0, err
 	}
+
+	return c.replicateIssuePayload(sourceProject, targetProject, issue, replicateOptions{AsTask: asTask})
+}
+
+// replicateIssuePayload creates an already loaded source issue in the target project. Split
+// from replicateIssue so `glabs issue` loads the source once, not once per repository.
+func (c *Client) replicateIssuePayload(sourceProject *gitlab.Project, targetProject *gitlab.Project,
+	issue *issueReplicationPayload, opts replicateOptions) (int, error) {
+	description := withStartercodeMarker(issue.Description, issue.Number)
 
 	// Metadata is best-effort: a label that cannot be created or an assignee who is not a
 	// member of the target must not cost us the issue itself.
@@ -173,7 +222,7 @@ func (c *Client) replicateIssue(sourceProject *gitlab.Project, targetProject *gi
 		labelIDs = nil
 	}
 
-	if asTask {
+	if opts.AsTask {
 		targetProjectPath, pathErr := c.getProjectPathForGraphQL(targetProject)
 		if pathErr != nil {
 			return 0, pathErr
@@ -184,11 +233,7 @@ func (c *Client) replicateIssue(sourceProject *gitlab.Project, targetProject *gi
 			return 0, fmt.Errorf("task work item type is not available")
 		}
 
-		createWorkItemOpts := &gitlab.CreateWorkItemOptions{Title: issue.Title}
-		if issue.Description != "" {
-			desc := issue.Description
-			createWorkItemOpts.Description = &desc
-		}
+		createWorkItemOpts := &gitlab.CreateWorkItemOptions{Title: issue.Title, Description: &description}
 		// Work items want label and assignee IDs, not names — the client turns these into
 		// the gid:// forms the GraphQL API expects.
 		createWorkItemOpts.LabelIDs = labelIDs
@@ -239,7 +284,8 @@ func (c *Client) replicateIssue(sourceProject *gitlab.Project, targetProject *gi
 	// Create issue in target project
 	createIssueOpts := &gitlab.CreateIssueOptions{
 		Title:       gitlab.Ptr(issue.Title),
-		Description: gitlab.Ptr(issue.Description),
+		Description: gitlab.Ptr(description),
+		DueDate:     opts.DueDate,
 	}
 	// By name here, unlike the work-item path. ensureLabels has already created them with
 	// the source colour, so GitLab binds to those rather than inventing new ones.
@@ -267,7 +313,8 @@ func (c *Client) replicateIssue(sourceProject *gitlab.Project, targetProject *gi
 
 		created, _, err = c.Issues.CreateIssue(targetProject.ID, &gitlab.CreateIssueOptions{
 			Title:       gitlab.Ptr(issue.Title),
-			Description: gitlab.Ptr(issue.Description),
+			Description: gitlab.Ptr(description),
+			DueDate:     opts.DueDate,
 		})
 	}
 	if err != nil {

@@ -244,8 +244,8 @@ issues:
 
 **Behavior:**
 
-- Only on newly generated repositories
-- Copies title and description from starter repo
+- Only on newly generated repositories — for later issues see below
+- Copies title, description, labels, assignees (where possible) and state from starter repo
 - Creates new issues in student repos
 - Useful for: assignment requirements, bonus tasks, grading checklist
 
@@ -258,6 +258,29 @@ issues:
   replicateFromStartercode: true
   issueNumbers: [1]  # Replicate first issue (usually assignment spec)
 ```
+
+### Hand out milestones later
+
+For a project that runs over the whole semester with one issue per milestone, give the
+repositories only the first issue at `generate` and copy each further one when it is due:
+
+```yaml
+issues:
+  replicateFromStartercode: true
+  issueNumbers: [1]   # milestones 2..6 follow with `glabs issue`
+```
+
+```sh
+glabs generate course projekt
+# weeks later, per milestone:
+glabs issue --status course projekt             # who has what
+glabs issue course projekt 2 --dry-run
+glabs issue course projekt 2 --due 2027-05-14
+```
+
+Running it twice is harmless: repositories that already have the issue are reported and
+skipped. Groups added later get everything they miss by running each number again — only
+they receive a copy.
 
 ## Seed repositories with custom code
 
@@ -300,8 +323,8 @@ When you run `generate`, you will be prompted for the GPG passphrase if needed.
 
 ## Enable Dependency-Proxy for students
 
-GitLab's Dependency-Proxy allows students to pull container images through your GitLab instance 
-without direct access to Docker Hub or other registries. This requires students to have at least 
+GitLab's Dependency-Proxy allows students to pull container images through your GitLab instance
+without direct access to Docker Hub or other registries. This requires students to have at least
 **guest** access to the course subgroup.
 
 **Setup:**
@@ -312,11 +335,11 @@ without direct access to Docker Hub or other registries. This requires students 
 vss:
   coursepath: vss/semester
   semesterpath: ob-26ss
-  
+
   students:
     - alice@example.org
     - bob@example.org
-  
+
   groups:
     grp01:
       - alice@example.org

@@ -93,6 +93,37 @@ glabs update <course> <assignment> [groups...|students...]
 
 ⚠️ **Warning**: USE WITH CARE! Only works with unmodified repositories. Merge conflicts cannot be resolved automatically. Only use if you know students haven't started working yet.
 
+### issue
+
+Copy an issue from the startercode project into the **existing** repositories of an assignment, e.g. the next milestone of a semester project weeks after `generate`.
+
+```text
+glabs issue <course> <assignment> <issue-number> [groups...|students...]
+glabs issue --status <course> <assignment> [groups...|students...]
+```
+
+| Flag | Effect |
+|---|---|
+| `--dry-run` | Show per repository what would happen; change nothing, no confirmation |
+| `--due YYYY-MM-DD` | Set a due date on the copied issue (not on its child tasks) |
+| `--update` | Overwrite title and description of an existing copy and add the source labels; labels the team set, state and assignees are kept |
+| `--status` | Read-only: list which startercode issues each repository already has |
+
+Title, description and labels are copied as at `generate` (see [Issue replication options](configuration.md#issue-replication-options)). With `issues.includeChildTasks: true` the issue's child tasks come along and are attached to it.
+
+**Idempotent.** Every copied issue carries an invisible marker at the end of its description, `<!-- glabs: startercode issue 3 -->`; `generate` writes it too. A second run finds the marker — even if the team renamed the issue — reports `already present as #n` and skips the repository. An issue **without** marker but with exactly the source title (a copy made before glabs wrote markers) counts as `probably present` and is skipped as well, also with `--update`.
+
+A repository that does not exist or is archived is reported; all others are still processed. A summary line closes the run.
+
+```sh
+glabs issue mpd projekt 3 --dry-run
+glabs issue mpd projekt 3 --due 2027-05-14
+glabs issue mpd projekt 3 team-07           # only one group
+glabs issue --status mpd projekt
+```
+
+No configuration key is needed: the issue number is the argument, and `issues.issueNumbers` keeps deciding only what `generate` copies.
+
 ### report
 
 Generate activity or submission reports.

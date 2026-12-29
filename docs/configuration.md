@@ -376,6 +376,11 @@ Besides title and description, a replicated issue keeps:
   starter code, who has no business being assigned in every student's repository.
 - **The open/closed state.** A closed source issue is created and then closed.
 
+Every replicated issue ends with an invisible marker, `<!-- glabs: startercode issue N -->`.
+It is what lets [`glabs issue`](commands.md#issue) copy further startercode issues into the
+repositories later without creating duplicates — so `issueNumbers` lists only what the
+repositories get at `generate`; issues that should follow later are simply left out.
+
 Two things are **not** copied, because they cannot be: **iterations** and **milestones** belong
 to a group's own cadence, and a generated project lives under a different group, where the
 source id does not exist.
